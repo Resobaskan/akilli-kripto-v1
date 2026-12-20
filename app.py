@@ -193,7 +193,25 @@ with st.form('open_trade'):
     coin=x1.selectbox('Coin',symbols)
     default_price=float(st.session_state.scan.loc[st.session_state.scan.Coin==coin,'Fiyat (USDT)'].iloc[0]) if not st.session_state.scan.empty and coin in st.session_state.scan.Coin.values else 0.0
     entry=x2.number_input('Giriş fiyatı (USDT)',min_value=0.0,value=default_price,format='%.8f')
-    amount=x3.number_input('Pozisyon tutarı (USDT)',min_value=5.0,max_value=float(max(5,st.session_state.cash)),value=float(min(50,st.session_state.cash)),step=5.0)
+ cash = float(st.session_state.cash)
+
+if cash >= 5:
+    amount = x3.number_input(
+        'Pozisyon tutarı (USDT)',
+        min_value=5.0,
+        max_value=cash,
+        value=min(50.0, cash),
+        step=5.0
+    )
+else:
+    amount = x3.number_input(
+        'Pozisyon tutarı (USDT)',
+        min_value=0.0,
+        max_value=max(0.0, cash),
+        value=0.0,
+        disabled=True
+    )
+    st.warning("Demo bakiyesi yetersiz. Yeni işlem açılamaz.")
     stop_pct=x4.number_input('Stop (%)',min_value=0.5,max_value=30.0,value=3.0,step=0.5)
     submitted=st.form_submit_button('Sanal alım yap')
     if submitted:
